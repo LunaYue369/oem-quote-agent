@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Devices Quote</title>
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <a class="brand" href="/">Acme Devices Quote</a>
+  </div>
+</header>
+
+<main>
+  <div id="error" class="error hidden"></div>
+
+  <div class="list-head">
+    <h1>Projects</h1>
+    <span class="spacer"></span>
+    <button id="toggle-new" class="btn primary">New project</button>
+  </div>
+
+  <form id="new-form" class="card new-form hidden" autocomplete="off">
+    <div>
+      <label for="title">Project name</label>
+      <input id="title" class="input" placeholder="e.g. Heron bike tracker" required>
+    </div>
+    <div>
+      <label for="org">Customer company (leave empty for individuals)</label>
+      <input id="org" class="input" list="orgs" placeholder="Pick an existing one or type a new company name">
+      <datalist id="orgs"></datalist>
+    </div>
+    <div>
+      <button class="btn primary" type="submit">Create and start</button>
+    </div>
+  </form>
+
+  <div class="card" style="padding: 4px 8px">
+    <table class="projects">
+      <thead>
+        <tr><th>Project</th><th class="wide">Customer company</th><th>Status</th><th class="wide">Last updated</th></tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="/web/common.js"></script>
+<script src="/web/list.js"></script>
+</body>
+</html>

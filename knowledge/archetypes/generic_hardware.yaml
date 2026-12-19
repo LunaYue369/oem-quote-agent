@@ -1,0 +1,370 @@
+key: generic_hardware
+name: Other hardware (outside the current product types)
+display: {zh: "其他硬件", en: "Other hardware"}
+status: draft
+review: pending
+fallback: true
+
+description: >-
+  Hardware enquiries that none of the current product types covers. We have no matching stock model,
+  so they go to an engineer for evaluation and a manual quote.
+
+scope:
+  includes: the customer has said what product they want, but it resembles none of the current product types, for example a smart ring, a doorbell camera or a robot vacuum
+  excludes: products a current product type covers, even when the customer uses an unusual name for them
+
+base_products: []
+
+manual_quote:
+  zh: "客户要做的产品不在我们现有的公版范围内，需要工程师评估后人工报价"
+  en: "The customer's product is outside our current range of standard models, so it needs an engineer's evaluation and a manual quote"
+
+required_fields:
+
+  - key: product_description
+    label: What the product is and its main functions
+    display: {zh: "产品描述", en: "Product description"}
+    value_type: text
+    criticality: blocking
+    affects: [unit_price, nre, tooling, lead_time]
+    why: With no matching product type and no stock model, a manual quote rests entirely on this description to judge whether it can be built and at what order of magnitude
+    when_unknown: Give no numbers; state that the product has to be described before it can be evaluated
+    default:
+      kind: none
+    basis:
+      - source: judgment
+        reason: Known product types break the product into choices. The catch-all cannot, so the customer's own description is passed to the manual quote
+
+  - key: base_route
+    label: Starting point
+    display: {zh: "开发方式", en: "Development type"}
+    value_type: single_choice
+    criticality: blocking
+    affects: [nre, tooling, lead_time]
+    why: Whether there is an existing product to start from decides if engineering and tooling begin from zero or build on a finished design
+    options:
+      - value: as_is
+        label: Off-the-shelf (no logo, no changes, the stock model as it is)
+        display: {zh: "现成产品原样采购", en: "Off-the-shelf"}
+      - value: white_label
+        label: White label (stock model with the customer's logo, colour and packaging only)
+        display: {zh: "公版贴牌", en: "White label"}
+      - value: minor_change
+        label: Minor customization (stock model with partial changes to appearance or function)
+        display: {zh: "公版小改", en: "Minor customization"}
+      - value: major_change
+        label: Major redesign (a new design based on a stock model)
+        display: {zh: "基于公版重新设计", en: "Major redesign"}
+      - value: new_design
+        label: New design
+        display: {zh: "全新开发", en: "New design"}
+    when_unknown: This product type has no stock model of ours, so quote a new design
+    default:
+      kind: value
+      value: new_design
+    basis:
+      - source: customer_intake
+        quote: "Starting point: rebrand a stock model (logo, colour, packaging)"
+      - source: customer_intake
+        quote: "Starting point: adapt a stock model (partial changes)"
+      - source: customer_intake
+        quote: "Starting point: redesign based on a stock model"
+      - source: customer_intake
+        quote: "Starting point: new product from scratch"
+      - source: customer_intake
+        quote: Is there a reference product or competitor sample?
+      - source: judgment
+        reason: The brief has no off-the-shelf choice. Without one, a customer who only wants stock units would be recorded as white label and charged for branding. Only the customer can say off-the-shelf; the option planner never assumes it
+
+  - key: stage
+    label: How far this round goes
+    display: {zh: "项目阶段", en: "Project stage"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    skip_value: mass_production
+    affects: [nre, tooling, lead_time]
+    why: Branded samples, an engineering prototype and mass production are quoted as completely different sets of items (prototypes often use machined or printed housings, before any tooling)
+    options:
+      - value: samples
+        label: Samples (a stock model with the logo or colour changed, to see the result)
+        display: {zh: "打样", en: "Samples"}
+      - value: prototype
+        label: Engineering prototype (EVT and DVT builds both count)
+        display: {zh: "工程样机", en: "Engineering prototype"}
+      - value: mass_production
+        label: Mass production
+        display: {zh: "量产", en: "Mass production"}
+    when_unknown: Quote mass production and list sample-stage fees separately
+    default:
+      kind: value
+      value: mass_production
+    basis:
+      - source: customer_intake
+        quote: "This round: branded samples"
+      - source: customer_intake
+        quote: "This round: engineering prototype"
+      - source: customer_intake
+        quote: "This round: mass production"
+
+  - key: quantity
+    label: Quantity
+    display: {zh: "数量", en: "Quantity"}
+    value_type: integer_or_range
+    criticality: blocking
+    affects: [unit_price]
+    why: Quantity decides the unit price tier and how much of the one-off fees each unit carries
+    when_unknown: Do not quote a single point; give a unit price range for 500 to 5,000 units
+    default:
+      kind: range
+      min: 500
+      max: 5000
+    basis:
+      - source: customer_intake
+        quote: Order volume (first order and yearly forecast)
+      - source: judgment
+        reason: The customer's own number is stored as said. Which price tier it reaches is looked up in code from the price list of the chosen model, for example 300 units reach the 200 tier
+
+  - key: target_markets
+    label: Countries or regions where it will be sold
+    display: {zh: "目标市场", en: "Target markets"}
+    value_type: multi_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Each market has its own set of certifications, which decides the certification fee and lead time. Record a market only when the customer names the country or region; a certification name alone (FCC, CE) with no place is not recorded here. When the customer says which countries or regions this round's certification covers, record only those, even if other places were mentioned earlier; places left for later are not recorded (for example "selling in the US and Europe, certify the US only for now, Europe later" records the United States only). A statement about whether certification is done or who handles it, with no country or region (for example "no additional country certifications for now"), is not an answer to this item; it belongs under who handles certification
+    options:
+      - value: us
+        label: United States
+        display: {zh: "美国", en: "United States"}
+      - value: eu
+        label: European Union
+        display: {zh: "欧盟", en: "European Union"}
+      - value: other
+        label: Other countries or regions (only when the customer names a country or region outside the United States and the European Union, for example Japan or Australia)
+        display: {zh: "其他市场", en: "Other markets"}
+    when_unknown: Quote for the United States only and list the certification fee separately
+    default:
+      kind: value
+      value: [us]
+    basis:
+      - source: customer_intake
+        quote: "Sales regions: United States"
+      - source: customer_intake
+        quote: "Sales regions: European Union"
+      - source: customer_intake
+        quote: "Sales regions: elsewhere (please list)"
+
+  - key: certification_owner
+    label: Who handles certification
+    display: {zh: "认证由谁办", en: "Certification handled by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: We can take the product to a lab and charge a certification fee. Some customers go to a lab themselves, and some orders add no certification and rely on what the stock model already has. In the last two cases we charge no certification fee
+    options:
+      - value: acme
+        label: We handle it (we take the product to the lab)
+        display: {zh: "Acme 办", en: "Handled by Acme"}
+      - value: customer
+        label: The customer handles it (the customer goes to a lab; we only send samples and documents)
+        display: {zh: "客户自己办", en: "Handled by the customer"}
+      - value: none
+        label: No additional certification (the customer says none or not for now, or relies on the stock model's existing certification)
+        display: {zh: "不新增认证", en: "No additional certification"}
+    when_unknown: Quote it as handled by us with the certification fee listed separately; the fee is not charged if the customer handles it or adds none
+    default:
+      kind: value
+      value: acme
+    basis:
+      - source: judgment
+        reason: Customers say things like "no additional country certifications for now" or "we will use our own lab", and neither should be charged. Unsaid means we handle it; the customer is not chased for this item
+
+  - key: certifications
+    record_only: true
+    label: Certifications the customer names
+    display: {zh: "认证项目", en: "Certifications"}
+    value_type: multi_choice
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Recorded when the customer says a certification by name (FCC, CE, BQB). A place with no certification name is not recorded here, and neither is a statement about whether certification is done or who handles it
+    options:
+      - value: fcc
+        label: FCC
+        display: {zh: "FCC", en: "FCC"}
+      - value: ce_red
+        label: CE / RED
+        display: {zh: "CE / RED", en: "CE / RED"}
+      - value: rohs_reach
+        label: RoHS / REACH
+        display: {zh: "RoHS / REACH", en: "RoHS / REACH"}
+      - value: bqb
+        label: BQB (Bluetooth)
+        display: {zh: "BQB（蓝牙）", en: "BQB (Bluetooth)"}
+      - value: un38_3
+        label: UN38.3 (battery transport)
+        display: {zh: "UN38.3（电池运输）", en: "UN38.3 (battery transport)"}
+      - value: other_certification
+        label: Other certifications (only when the customer names one not listed above, for example PTCRB or TELEC)
+        display: {zh: "其他认证", en: "Other certifications"}
+    basis:
+      - source: customer_intake
+        quote: "Sales regions: elsewhere (please list)"
+
+  - key: runtime
+    label: Battery life per charge
+    display: {zh: "续航", en: "Battery life"}
+    value_type: text
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: Battery life sets the cell size, and the cell sets the size and weight of the whole device.
+    when_unknown: State in the quote that the battery life requirement is open
+    default:
+      kind: none
+    basis:
+      - source: judgment
+        reason: Most hardware that lands here runs on a battery; a customer whose product does not will say so
+
+  - key: target_unit_price
+    label: Target unit price
+    display: {zh: "目标单价", en: "Target unit price"}
+    value_type: text
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: It does not change the quote, but it shows early whether the customer's budget and requirements can meet, and a mismatch should be raised before work starts
+    when_unknown: Does not affect pricing; skip
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Target unit cost (ex-works)
+
+  - key: timeline
+    label: Weeks allowed for this stage
+    display: {zh: "期望交期", en: "Required lead time"}
+    value_type: weeks
+    criticality: important
+    affects: [lead_time]
+    why: When the customer allows fewer weeks than the stage normally takes, the quote has to add a rush fee or say up front that it cannot be done
+    when_unknown: Quote the normal lead time
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Deadline for this round
+      - source: judgment
+        reason: Only the weeks for the chosen stage are asked. Turning a date into weeks is done in code
+
+  - key: industrial_design_owner
+    label: Who does the industrial design (ID)
+    display: {zh: "外观设计（ID）由谁做", en: "Industrial design (ID) by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is, white_label, minor_change]
+    affects: [nre]
+    why: We can design the product's appearance and charge an industrial design fee. When the customer designs it, or hires a design studio, we only do the mechanical design and charge no industrial design fee. Mechanical design (how the parts fit and fasten inside the enclosure) is not this item, so a customer who only said who does the mechanical work is not recorded. Record it only when the customer says who does the appearance design; "new design", "fully custom" or "turnkey" alone does not say it
+    options:
+      - value: acme_design
+        label: We do it (we design the appearance)
+        display: {zh: "Acme 做", en: "By Acme"}
+      - value: customer_design
+        label: The customer does it (in house or through a design studio; we only do the mechanical design)
+        display: {zh: "客户自己做", en: "By the customer"}
+    when_unknown: Quote it as done by us with the industrial design fee listed separately; the fee is not charged if the customer does it
+    default:
+      kind: value
+      value: acme_design
+    basis:
+      - source: reference_case
+        quote: Customer asked to drop industrial design and keep mechanical engineering.
+
+  - key: key_components
+    label: Main chip or key components the customer specifies
+    display: {zh: "指定器件", en: "Specified components"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, unit_price]
+    why: The main controller, modem or other key part the customer names (for example STM32U5 + Quectel BG95-M3). When the stock model runs on a different platform, firmware the customer wrote for their own chip will not run on it, so each option has to say how the stock model differs from what was specified. Only parts the customer names are recorded
+    basis:
+      - source: reference_case
+        quote: STM32U5 + Quectel BG95-M3
+      - source: judgment
+        reason: Same item as the other product types, so an answer survives a change of product type
+
+  - key: enclosure
+    label: Enclosure material and appearance
+    display: {zh: "外壳与外观", en: "Enclosure & appearance"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, tooling]
+    basis:
+      - source: judgment
+        reason: There is no stock model to compare with; what the customer says is passed on to the manual quote as said
+
+  - key: sample_quantity
+    record_only: true
+    allow_zero: true
+    label: Units needed for first samples
+    display: {zh: "样品数量", en: "Sample quantity"}
+    value_type: integer
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+      stage: [samples]
+    affects: [nre]
+    why: A few units built before mass production for checking, usually a handful to a few dozen. It is not the order quantity; "500 units to start" is a quantity, not samples. Record 0 when the customer says no samples
+    basis:
+      - source: customer_intake
+        quote: Units needed for first samples
+
+  - key: logo_method
+    record_only: true
+    label: How the logo is applied
+    display: {zh: "logo 做法", en: "Logo method"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: The process and position the customer names for the logo on the product (laser engraving, pad printing, a label; front or back), in the customer's words. Wanting a logo without saying how is not recorded, and neither is wanting none. What is printed on the box is a packaging requirement, not this item
+    basis:
+      - source: judgment
+        reason: Customers who rebrand often mention the process in passing. Processes differ in set-up and unit cost, so the engineer pricing the job wants to see it. Recorded when said, never asked
+
+  - key: packaging
+    label: Packaging requirements
+    display: {zh: "包装", en: "Packaging"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    basis:
+      - source: customer_intake
+        quote: Retail packaging (box, manual, accessories)
+
+baseline:
+  unit_price:
+    from: null
+    note: No matching stock model; the unit price needs a manual evaluation
+  nre:
+    sample_size: 0
+    cases: []

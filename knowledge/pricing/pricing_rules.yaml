@@ -1,0 +1,235 @@
+# Pricing rules. Every number here is an illustrative placeholder made up for the demo:
+# the structure is what the pricing code reads, the amounts are not anyone's real prices.
+status: draft
+review: pending
+
+when_missing: manual quote needed
+
+rules:
+
+  - key: certification
+    label: Certification
+    display: {zh: "认证费", en: "Certification"}
+    affects: [certification]
+    reads: [target_markets, base_route, certification_owner, certifications]
+    applies_when:
+      base_route: [white_label, minor_change, major_change, new_design]
+    reference_when:
+      - defaulted: target_markets
+        note: the customer has not said where the product will be sold; this is a reference price for the United States and is not in the total
+      - field: stage
+        values: [samples, prototype]
+        note: certification is usually not done at the sample or prototype stage; this reference price is not in the total
+    method: per_market_fixed
+    params:
+      market_by_certification:
+        fcc: us
+        ce_red: eu
+        rohs_reach: eu
+        bqb: null
+        un38_3: null
+        other_certification: null
+      usd_by_market:
+        us: "4200"
+        eu: "6500"
+        other: null
+    basis:
+      - source: partner_rfq
+        quote: Certification (CE / RED / RoHS / battery UN38.3)
+      - source: reference_case
+        quote: FCC / CE RED / PTCRB / RoHS / UN38.3 battery transport
+      - source: estimate
+        params: [usd_by_market.us, usd_by_market.eu]
+        reason: Placeholder amounts in the range third-party labs commonly charge for a small radio product. Neither figure covers Bluetooth listing or battery transport tests, which have no price here. No lab has been asked for a quote
+      - source: judgment
+        reason: When the customer names certifications, each one is charged under the market it belongs to. FCC belongs to the United States; CE, RED, RoHS and REACH belong to the European Union. Certifications without a market have no price and are reported as not included instead of borrowing a market's amount
+
+  - key: branding
+    label: Branding (customer logo, colour, packaging)
+    display: {zh: "品牌定制准备费（丝印网版、包装排版）", en: "Branding setup (print screens, packaging layout)"}
+    unit_display: {zh: "品牌定制（印 logo、定制彩盒）", en: "branding (logo printing, custom box)"}
+    affects: [nre, unit_price]
+    reads: [base_route, quantity]
+    applies_when:
+      base_route: [white_label, minor_change]
+    method: setup_plus_unit_price_add
+    params:
+      setup_usd: "450"
+      unit_price_add_usd: "0.80"
+    basis:
+      - source: judgment
+        reason: White label and minor customization keep the stock enclosure, so the logo is printed on afterwards and charged on its own. Off-the-shelf orders carry no logo. Major redesigns and new designs get new tooling with the logo moulded in, so it is part of tooling
+      - source: estimate
+        params: [setup_usd, unit_price_add_usd]
+        reason: Placeholder amounts. The setup covers one-off items such as print screens and box artwork; the per-unit add covers logo printing and a custom box
+
+  - key: tooling
+    label: Tooling
+    display: {zh: "模具费", en: "Tooling"}
+    affects: [tooling]
+    reads: [base_route]
+    applies_when:
+      base_route: [major_change, new_design]
+    method: fixed_by_route
+    params:
+      usd_by_route:
+        major_change: "9500"
+        new_design: "17000"
+    basis:
+      - source: partner_rfq
+        quote: Tooling (hub shell, node shell, wall mount)
+      - source: reference_case
+        quote: Tooling $17,000
+      - source: estimate
+        params: [usd_by_route.major_change, usd_by_route.new_design]
+        reason: The new-design amount is taken from the one reference case, a first offer that never closed, so it is only an order of magnitude. A major redesign reuses part of the stock structure and is set lower
+
+  - key: rnd
+    label: Engineering (board changes, firmware integration, DFM)
+    display: {zh: "研发费", en: "Engineering (R&D)"}
+    affects: [nre]
+    reads: [base_route]
+    applies_when:
+      base_route: [minor_change, major_change, new_design]
+    method: fixed_by_route
+    params:
+      usd_by_route:
+        minor_change: null
+        major_change: null
+        new_design: null
+    basis:
+      - source: reference_case
+        quote: Engineering fee $21,000
+      - source: judgment
+        reason: All three customization routes involve firmware or board work, so the line applies to each. One unclosed reference case for a new design is not enough to set amounts for any route, so all three stay null and go to a manual quote
+
+  - key: industrial_design
+    label: Industrial design (product appearance)
+    display: {zh: "ID 设计费（外观设计）", en: "Industrial design (ID)"}
+    affects: [nre]
+    reads: [base_route, industrial_design_owner]
+    applies_when:
+      base_route: [major_change, new_design]
+    not_charged_when:
+      industrial_design_owner:
+        customer_design: the customer does the industrial design
+    method: fixed_by_route
+    params:
+      usd_by_route:
+        major_change: null
+        new_design: null
+    basis:
+      - source: partner_rfq
+        quote: Industrial design (appearance)
+      - source: reference_case
+        quote: Industrial + mechanical design $11,500
+      - source: judgment
+        reason: Kept apart from mechanical design because customers often bring their own appearance design and only want the mechanical work. The reference case gives one combined figure that cannot be split, so the amounts stay null
+
+  - key: mechanical_design
+    label: Mechanical design (enclosure structure, stack-up, sealing)
+    display: {zh: "结构设计费", en: "Mechanical design"}
+    affects: [nre]
+    reads: [base_route]
+    applies_when:
+      base_route: [major_change, new_design]
+    method: fixed_by_route
+    params:
+      usd_by_route:
+        major_change: null
+        new_design: null
+    basis:
+      - source: partner_rfq
+        quote: Mechanical design (hub, node, wall mount)
+      - source: reference_case
+        quote: Industrial + mechanical design $11,500
+      - source: judgment
+        reason: Minor customization keeps the stock structure, so this line does not apply to it. The reference case gives one combined figure that cannot be split, so the amounts stay null
+
+  - key: samples
+    label: Prototype units (mock-ups, machined or printed housings)
+    display: {zh: "样机费", en: "Prototype samples"}
+    affects: [nre]
+    reads: [base_route]
+    applies_when:
+      base_route: [major_change, new_design]
+    method: fixed_by_route
+    params:
+      usd_by_route:
+        major_change: null
+        new_design: null
+    basis:
+      - source: partner_rfq
+        quote: Mock-ups and prototype builds
+      - source: reference_case
+        quote: eight prototype units with CNC-machined housings
+      - source: judgment
+        reason: A changed appearance or structure has to be proven with prototypes first. In the reference case the prototypes were inside the first offer with no price of their own, so the amounts stay null
+
+  - key: rush
+    label: Expedite fee
+    display: {zh: "加急费", en: "Expedite fee"}
+    unit_display: {zh: "加急", en: "expedited production"}
+    affects: [unit_price, lead_time]
+    reads: [timeline, stage]
+    method: surcharge_pct
+    params:
+      surcharge_pct: "12"
+      normal_weeks_by_stage:
+        samples: "2"
+        prototype: "9"
+        mass_production: "7"
+    basis:
+      - source: customer_intake
+        quote: Deadline for this round
+      - source: judgment
+        reason: The brief asks when the customer needs delivery but nothing says how a rush is charged. A percentage on the unit price is a common approach
+      - source: estimate
+        params: [surcharge_pct, normal_weeks_by_stage.samples, normal_weeks_by_stage.prototype, normal_weeks_by_stage.mass_production]
+        reason: Placeholder values. The prototype weeks sit inside the planning range of the reference case, which is explicitly not a commitment. The mass-production weeks assume a white-label order with parts on hand; a project with new tooling takes longer, so comparing it against this figure under-reports rushes
+
+unit_cost:
+  pct_of_list_price: "65"
+  basis:
+    - source: judgment
+      reason: The demo has no cost data. The price list holds selling prices, and the partner's rough total is a cost that was never itemised
+    - source: estimate
+      params: [pct_of_list_price]
+      reason: Placeholder share of the list price, present only so the margin check has something to run on
+
+margin_floor:
+  min_margin_pct: "22"
+  basis:
+    - source: judgment
+      reason: A floor only means something once real cost data exists
+    - source: estimate
+      params: [min_margin_pct]
+      reason: Placeholder value
+
+fx:
+  base: CNY
+  quote: USD
+  cny_per_usd: "7.20"
+  as_of: 2026-09-01
+  valid_days: 45
+  basis:
+    - source: partner_rfq
+      quote: "Rough total from the partner so far: about CNY 480,000, not itemised."
+    - source: estimate
+      params: [cny_per_usd, valid_days]
+      reason: Not a live rate. as_of is the day the figure was written down; once valid_days have passed the rate is treated as missing
+
+estimate_classes:
+  class_5:
+    low_pct: "30"
+    high_pct: "50"
+  class_4:
+    low_pct: "20"
+    high_pct: "30"
+  class_3:
+    low_pct: "10"
+    high_pct: "15"
+  basis:
+    - source: estimate
+      params: [class_5.low_pct, class_5.high_pct, class_4.low_pct, class_4.high_pct, class_3.low_pct, class_3.high_pct]
+      reason: One point picked inside each band of AACE International Recommended Practice 18R-97 (Class 5, 4 and 3 estimate accuracy ranges). That standard is written for process-industry construction and says it does not cover assembly manufacturing; applying it to hardware ODM is our own judgment

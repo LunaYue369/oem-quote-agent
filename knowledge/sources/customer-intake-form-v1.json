@@ -1,0 +1,34 @@
+{
+  "key": "customer-intake-v1",
+  "title": "Project brief (filled in by the customer)",
+  "audience": "customer",
+  "notes": [
+    "Rough ranges are fine. Mark anything undecided as open and add a remark."
+  ],
+  "columns": [
+    { "id": "need",   "kind": "choice",   "options": ["Yes", "No", "Open"] },
+    { "id": "detail", "kind": "text",     "label": "Details" },
+    { "id": "remark", "kind": "textarea", "label": "Remarks" }
+  ],
+  "items": [
+    "Starting point: rebrand a stock model (logo, colour, packaging)",
+    "Starting point: adapt a stock model (partial changes)",
+    "Starting point: redesign based on a stock model",
+    "Starting point: new product from scratch",
+    "Is there a reference product or competitor sample?",
+    "This round: branded samples",
+    "This round: engineering prototype",
+    "This round: mass production",
+    "Order volume (first order and yearly forecast)",
+    "Target unit cost (ex-works)",
+    "Deadline for this round",
+    "Sales regions: United States",
+    "Sales regions: European Union",
+    "Sales regions: elsewhere (please list)",
+    "Retail packaging (box, manual, accessories)",
+    "Units needed for first samples",
+    "Companion app or cloud dashboard needed?",
+    "Anything else we should know"
+  ],
+  "footer": "Ranges and priorities help us judge feasibility and price faster."
+}

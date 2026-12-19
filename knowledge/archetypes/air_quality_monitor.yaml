@@ -1,0 +1,696 @@
+key: air_quality_monitor
+name: Indoor air quality monitors
+display: {zh: "空气质量检测仪", en: "Air Quality Monitor"}
+status: draft
+review: pending
+
+description: >-
+  Devices whose main job is to measure indoor air and show or report it: CO2, particles, TVOC, temperature, humidity.
+  Customers call them air quality monitor, CO2 monitor, CO2 meter, IAQ monitor, PM2.5 detector, air sensor.
+
+scope:
+  includes: a single monitor with its own display, and systems of a hub with wireless room sensors that report through a phone app and the cloud
+  excludes: air purifiers, thermostats and weather stations, which belong to their own product types
+
+base_products:
+  - group: Standalone monitors
+    display: {zh: "单机检测仪", en: "Standalone monitors"}
+    models: [NW-AQ10]
+  - group: Wireless room sensors (a reference for the sensor part only)
+    display: {zh: "无线传感节点", en: "Wireless room sensors"}
+    models: [NW-SN01, NW-SN03]
+
+required_fields:
+
+  - key: system_composition
+    label: What the system is made of
+    display: {zh: "系统组成", en: "System setup"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre, tooling, lead_time]
+    why: A single monitor has a stock model. A hub with room sensors is two pieces of hardware plus a low-power wireless link between them, so engineering and tooling are counted twice
+    options:
+      - value: single_unit
+        label: A single monitor (one device measures and shows the readings)
+        display: {zh: "单机检测仪", en: "Standalone monitor"}
+        basis:
+          - source: products
+            models: [NW-AQ10]
+            spec_contains: "Form: desktop unit with display"
+      - value: hub_plus_nodes
+        label: A hub plus wireless room sensors, with a phone app and cloud dashboard
+        display: {zh: "主机加无线传感节点", en: "Hub + wireless room sensors"}
+        requires:
+          - field: base_route
+            values: [new_design]
+            reason: There is no stock hub. The stock room sensors are a reference for the sensor part only, so off-the-shelf, white label and changes to a stock model do not apply; only a new design does
+        manual_quote:
+          zh: "主机加传感节点没有主机的公版，整套要工程师评估后人工报价；节点部分附上公版单价供参考"
+          en: "There is no standard model for the hub, so the full set needs an engineer's evaluation and a manual quote; the room sensors' standard unit price is attached for reference"
+        basis:
+          - source: supplier_rough
+            quote: "Overall system: hub + wireless sensor nodes + mobile app + cloud dashboard"
+    when_unknown: Give a range for each of the two set-ups
+    default:
+      kind: split
+      values: [single_unit, hub_plus_nodes]
+    basis:
+      - source: partner_rfq
+        quote: Hub-to-node low-power wireless link (protocol and tuning)
+
+  - key: base_route
+    label: Starting point
+    display: {zh: "开发方式", en: "Development type"}
+    value_type: single_choice
+    criticality: blocking
+    affects: [nre, tooling, lead_time]
+    why: Buying a stock model as is, rebranding it or developing something new decides whether engineering and tooling cost nothing or tens of thousands of dollars
+    options:
+      - value: as_is
+        label: Off-the-shelf (no logo, no changes, the stock model as it is)
+        display: {zh: "现成产品原样采购", en: "Off-the-shelf"}
+      - value: white_label
+        label: White label (stock model with the customer's logo, colour and packaging only)
+        display: {zh: "公版贴牌", en: "White label"}
+      - value: minor_change
+        label: Minor customization (stock model with partial changes to appearance or function)
+        display: {zh: "公版小改", en: "Minor customization"}
+      - value: major_change
+        label: Major redesign (a new design based on a stock model)
+        display: {zh: "基于公版重新设计", en: "Major redesign"}
+      - value: new_design
+        label: New design
+        display: {zh: "全新开发", en: "New design"}
+        manual_quote:
+          zh: "全新开发不基于现有公版，研发、设计、模具和样机都要工程师评估后人工报价；附上最接近的公版单价供参考"
+          en: "A new design is not based on an existing standard model, so engineering, design, tooling and prototypes need an engineer's evaluation and a manual quote; the closest standard model's unit price is attached for reference"
+    when_unknown: Quote a single monitor as minor customization; a hub with room sensors has no matching stock model and is quoted as a new design
+    default:
+      kind: by_field
+      field: system_composition
+      values:
+        single_unit: minor_change
+        hub_plus_nodes: new_design
+    basis:
+      - source: customer_intake
+        quote: "Starting point: rebrand a stock model (logo, colour, packaging)"
+      - source: customer_intake
+        quote: "Starting point: adapt a stock model (partial changes)"
+      - source: customer_intake
+        quote: "Starting point: redesign based on a stock model"
+      - source: customer_intake
+        quote: "Starting point: new product from scratch"
+      - source: customer_intake
+        quote: Is there a reference product or competitor sample?
+      - source: judgment
+        reason: "The default follows the system set-up: a single monitor starts from the stock model, a hub with room sensors has no stock hub"
+
+  - key: stage
+    label: How far this round goes
+    display: {zh: "项目阶段", en: "Project stage"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    skip_value: mass_production
+    affects: [nre, tooling, lead_time]
+    why: Branded samples, an engineering prototype and mass production are quoted as completely different sets of items (prototypes often use machined or printed housings, before any tooling)
+    options:
+      - value: samples
+        label: Samples (a stock model with the logo or colour changed, to see the result)
+        display: {zh: "打样", en: "Samples"}
+      - value: prototype
+        label: Engineering prototype (EVT and DVT builds both count)
+        display: {zh: "工程样机", en: "Engineering prototype"}
+      - value: mass_production
+        label: Mass production
+        display: {zh: "量产", en: "Mass production"}
+    when_unknown: Quote mass production and list sample-stage fees separately
+    default:
+      kind: value
+      value: mass_production
+    basis:
+      - source: customer_intake
+        quote: "This round: branded samples"
+      - source: customer_intake
+        quote: "This round: engineering prototype"
+      - source: customer_intake
+        quote: "This round: mass production"
+
+  - key: quantity
+    label: Quantity
+    display: {zh: "数量", en: "Quantity"}
+    value_type: integer_or_range
+    criticality: blocking
+    affects: [unit_price]
+    why: The stock unit price is tiered by quantity; the sample price can be twice the price at 5,000 units
+    when_unknown: Do not quote a single point; give a unit price range for 500 to 5,000 units
+    default:
+      kind: range
+      min: 500
+      max: 5000
+    basis:
+      - source: customer_intake
+        quote: Order volume (first order and yearly forecast)
+      - source: judgment
+        reason: The customer's own number is stored as said. Which price tier it reaches is looked up in code from the price list of the chosen model, for example 300 units reach the 200 tier
+
+  - key: firmware_owner
+    label: Who does the device firmware
+    display: {zh: "固件", en: "Firmware"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, lead_time]
+    why: Firmware is the program that runs on the device. Stock firmware needs no development; firmware changed or written by us is a different order of engineering cost and lead time; some customers write their own and the factory only flashes it and builds the test fixture. The phone app and the cloud are not this item, so a customer who only said who does the app or the cloud is not recorded here
+    options:
+      - value: stock_firmware
+        label: Stock firmware, unchanged
+        display: {zh: "公版现成固件", en: "Standard firmware"}
+      - value: acme_firmware
+        label: We develop or modify the firmware to the customer's requirements
+        display: {zh: "Acme 开发或修改", en: "Developed or modified by Acme"}
+      - value: customer_firmware
+        label: The customer writes the firmware; we only flash it and run production tests
+        display: {zh: "客户自研，Acme 负责烧录和产线测试", en: "Developed by the customer, flashed and tested by Acme"}
+    when_unknown: Quote stock firmware and state in the quote that custom firmware adds engineering cost
+    default:
+      kind: value
+      value: stock_firmware
+    basis:
+      - source: partner_rfq
+        quote: Hub-to-phone Bluetooth setup and protocol stack
+      - source: judgment
+        reason: Same three choices as the other product types, so an answer survives a change of product type
+
+  - key: software_owner
+    label: Who does the software outside the device (phone app, cloud)
+    display: {zh: "软件（App / 云端）", en: "Software (app / cloud)"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, lead_time]
+    why: Everything outside the device counts here, whether the customer says app, dashboard, backend or cloud. A hub with room sensors shows everything through the app and the cloud, so if we build those they are among the largest engineering items of the order. Firmware on the device is not this item
+    options:
+      - value: customer_software
+        label: The customer does it
+        display: {zh: "客户自研", en: "Developed by the customer"}
+      - value: acme_app
+        label: We build the app; the customer provides the cloud data API
+        display: {zh: "Acme 做 App，云端接口客户提供", en: "App by Acme, cloud API by the customer"}
+      - value: acme_software
+        label: We develop both app and cloud to the customer's requirements
+        display: {zh: "Acme 开发 App 和云端", en: "App and cloud by Acme"}
+      - value: stock_software
+        label: Our standard software, no extra development
+        display: {zh: "使用现成软件", en: "Standard software"}
+    when_unknown: Quote a single monitor with our standard software; for a hub with room sensors list app and cloud as separate optional items
+    default:
+      kind: by_field
+      field: system_composition
+      values:
+        single_unit: stock_software
+        hub_plus_nodes: null
+    basis:
+      - source: customer_intake
+        quote: Companion app or cloud dashboard needed?
+      - source: partner_rfq
+        quote: "Mobile app (iOS and Android: pairing, rooms, history charts)"
+      - source: partner_rfq
+        quote: Cloud integration (data API, alerts, admin console)
+
+  - key: readings_mode
+    label: Where readings are processed
+    display: {zh: "数据处理方式", en: "Data processing"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: With cloud processing the device only measures and uploads. Working out trends and alerts on the device needs a stronger controller, more memory and more power
+    options:
+      - value: cloud
+        label: In the cloud (needs a connection)
+        display: {zh: "云端处理", en: "Cloud"}
+      - value: on_device
+        label: On the device (works offline)
+        display: {zh: "本机处理", en: "On-device"}
+    when_unknown: Quote cloud processing and state that on-device processing needs a separate evaluation
+    default:
+      kind: value
+      value: cloud
+    basis:
+      - source: supplier_rough
+        quote: No on-device CO2 trend analysis
+      - source: supplier_rough
+        quote: Readings are computed in the cloud
+
+  - key: phone_dependency
+    label: Whether it works without the phone
+    display: {zh: "是否依赖手机", en: "Phone dependency"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: A device that always goes through the phone needs no Wi-Fi of its own; one that works alone has to get online by itself
+    options:
+      - value: phone_required
+        label: Must be used with the phone
+        display: {zh: "必须连手机", en: "Phone required"}
+        basis:
+          - source: supplier_rough
+            quote: Does not work without the phone app
+      - value: standalone
+        label: Gets online by itself and works alone
+        display: {zh: "可独立使用", en: "Standalone"}
+        basis:
+          - source: products
+            models: [NW-AQ10]
+            spec_contains: "Wi-Fi: 2.4 GHz 802.11 b/g/n"
+    when_unknown: Infer it from the use the customer describes; if that cannot be told, quote both
+    default:
+      kind: split
+      values: [phone_required, standalone]
+    basis:
+      - source: supplier_rough
+        quote: No cellular modem
+      - source: supplier_rough
+        quote: Goes online through the phone app during setup
+
+  - key: local_storage
+    label: Whether history is kept on the device
+    display: {zh: "本机存储", en: "On-device storage"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    why: Showing live readings needs almost no storage; keeping months of history on the device needs storage added
+    options:
+      - value: none
+        label: None, only a short buffer
+        display: {zh: "不存", en: "None"}
+        basis:
+          - source: supplier_rough
+            quote: Node keeps a short buffer for reconnects and OTA only
+      - value: optional_card
+        label: A memory card can be fitted
+        display: {zh: "可插卡", en: "Optional card"}
+        basis:
+          - source: products
+            models: [NW-AQ10]
+            spec_contains: "microSD slot: optional"
+    when_unknown: Quote no storage
+    default:
+      kind: value
+      value: "none"
+    basis:
+      - source: supplier_rough
+        quote: No on-device history
+
+  - key: sensor_calibration
+    label: How sensor drift and compensation are handled
+    display: {zh: "传感器校准", en: "Sensor calibration"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, unit_price]
+    why: Gas and particle sensors drift with temperature, humidity and age. A licensed compensation algorithm is usually paid per unit; developing our own is a one-off engineering cost, so the two change the quote in different places
+    options:
+      - value: licensed
+        label: License an existing algorithm
+        display: {zh: "购买算法授权", en: "Licensed algorithm"}
+      - value: in_house
+        label: Develop it in house
+        display: {zh: "自研", en: "In-house"}
+      - value: undecided
+        label: Not decided, asking for advice
+        display: {zh: "未定，请给建议", en: "Undecided"}
+    when_unknown: Give a range for each of the two approaches
+    default:
+      kind: split
+      values: [licensed, in_house]
+    basis:
+      - source: partner_rfq
+        quote: "Sensor calibration: factory calibration or licensed compensation algorithm"
+      - source: judgment
+        reason: The third choice exists because customers often ask us which approach to take
+
+  - key: room_sensors
+    label: Room sensor requirement (asked for hub systems only)
+    display: {zh: "传感节点", en: "Room sensors"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    ask_when:
+      system_composition: [hub_plus_nodes]
+    affects: [unit_price, nre, tooling]
+    why: A node that only measures CO2, temperature and humidity is simpler and cheaper than one that also carries a TVOC sensor
+    options:
+      - value: co2_only
+        label: CO2, temperature and humidity only
+        display: {zh: "仅 CO2 温湿度", en: "CO2, temperature, humidity"}
+      - value: with_tvoc
+        label: With a TVOC sensor as well
+        display: {zh: "加 TVOC", en: "With TVOC"}
+    when_unknown: Quote CO2, temperature and humidity only
+    default:
+      kind: value
+      value: co2_only
+    basis:
+      - source: partner_rfq
+        quote: "Sensor node: CO2, temperature and humidity sensing unit"
+      - source: partner_rfq
+        quote: "Sensor node: optional TVOC sensor"
+
+  - key: target_markets
+    label: Countries or regions where it will be sold
+    display: {zh: "目标市场", en: "Target markets"}
+    value_type: multi_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Each market has its own set of certifications, which decides the certification fee and lead time. Record a market only when the customer names the country or region; a certification name alone (FCC, CE) with no place is not recorded here. When the customer says which countries or regions this round's certification covers, record only those, even if other places were mentioned earlier; places left for later are not recorded (for example "selling in the US and Europe, certify the US only for now, Europe later" records the United States only). A statement about whether certification is done or who handles it, with no country or region (for example "no additional country certifications for now"), is not an answer to this item; it belongs under who handles certification
+    options:
+      - value: us
+        label: United States
+        display: {zh: "美国", en: "United States"}
+      - value: eu
+        label: European Union
+        display: {zh: "欧盟", en: "European Union"}
+      - value: other
+        label: Other countries or regions (only when the customer names a country or region outside the United States and the European Union, for example Japan or Australia)
+        display: {zh: "其他市场", en: "Other markets"}
+    when_unknown: Quote for the United States only and list the certification fee separately
+    default:
+      kind: value
+      value: [us]
+    basis:
+      - source: customer_intake
+        quote: "Sales regions: United States"
+      - source: customer_intake
+        quote: "Sales regions: European Union"
+      - source: customer_intake
+        quote: "Sales regions: elsewhere (please list)"
+      - source: partner_rfq
+        quote: Certification (CE / RED / RoHS / battery UN38.3)
+
+  - key: certification_owner
+    label: Who handles certification
+    display: {zh: "认证由谁办", en: "Certification handled by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: We can take the product to a lab and charge a certification fee. Some customers go to a lab themselves, and some orders add no certification and rely on what the stock model already has. In the last two cases we charge no certification fee
+    options:
+      - value: acme
+        label: We handle it (we take the product to the lab)
+        display: {zh: "Acme 办", en: "Handled by Acme"}
+      - value: customer
+        label: The customer handles it (the customer goes to a lab; we only send samples and documents)
+        display: {zh: "客户自己办", en: "Handled by the customer"}
+      - value: none
+        label: No additional certification (the customer says none or not for now, or relies on the stock model's existing certification)
+        display: {zh: "不新增认证", en: "No additional certification"}
+    when_unknown: Quote it as handled by us with the certification fee listed separately; the fee is not charged if the customer handles it or adds none
+    default:
+      kind: value
+      value: acme
+    basis:
+      - source: judgment
+        reason: Customers say things like "no additional country certifications for now" or "we will use our own lab", and neither should be charged. Unsaid means we handle it; the customer is not chased for this item
+
+  - key: certifications
+    record_only: true
+    label: Certifications the customer names
+    display: {zh: "认证项目", en: "Certifications"}
+    value_type: multi_choice
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Recorded when the customer says a certification by name (FCC, CE, BQB). A place with no certification name is not recorded here, and neither is a statement about whether certification is done or who handles it
+    options:
+      - value: fcc
+        label: FCC
+        display: {zh: "FCC", en: "FCC"}
+      - value: ce_red
+        label: CE / RED
+        display: {zh: "CE / RED", en: "CE / RED"}
+      - value: rohs_reach
+        label: RoHS / REACH
+        display: {zh: "RoHS / REACH", en: "RoHS / REACH"}
+      - value: bqb
+        label: BQB (Bluetooth)
+        display: {zh: "BQB（蓝牙）", en: "BQB (Bluetooth)"}
+      - value: un38_3
+        label: UN38.3 (battery transport)
+        display: {zh: "UN38.3（电池运输）", en: "UN38.3 (battery transport)"}
+      - value: other_certification
+        label: Other certifications (only when the customer names one not listed above, for example PTCRB or TELEC)
+        display: {zh: "其他认证", en: "Other certifications"}
+    basis:
+      - source: partner_rfq
+        quote: Certification (CE / RED / RoHS / battery UN38.3)
+
+  - key: runtime
+    label: Battery life per charge
+    display: {zh: "续航", en: "Battery life"}
+    value_type: text
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: In a hub system the hub and the room sensors each have their own battery, so their battery lives are stated separately
+    when_unknown: Quote the stock battery life and state that a longer life needs evaluation
+    default:
+      kind: none
+    basis:
+      - source: supplier_rough
+        quote: "Battery estimate: node battery, hub backup battery, charging method"
+      - source: products
+        models: [NW-AQ10]
+        spec_contains: "Battery life: 6-8 hours unplugged"
+
+  - key: sample_grade
+    label: How finished the prototype has to be
+    display: {zh: "样机档位", en: "Prototype grade"}
+    value_type: single_choice
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    ask_when:
+      stage: [samples, prototype]
+    affects: [nre, lead_time]
+    why: A prototype that only proves the function, one that goes on show and one close to production are built differently and cost differently
+    options:
+      - value: a_functional
+        label: A functional
+        display: {zh: "A 功能验证", en: "A functional"}
+      - value: b_exhibition
+        label: B exhibition
+        display: {zh: "B 展示", en: "B exhibition"}
+      - value: c_pre_production
+        label: C pre-production
+        display: {zh: "C 接近量产", en: "C pre-production"}
+    when_unknown: Quote grade A functional
+    default:
+      kind: value
+      value: a_functional
+    basis:
+      - source: supplier_rough
+        quote: "Prototype grade: A functional / B exhibition / C pre-production"
+      - source: judgment
+        reason: Asked only when this round is samples or a prototype
+
+  - key: target_unit_price
+    label: Target unit price
+    display: {zh: "目标单价", en: "Target unit price"}
+    value_type: text
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: It does not change the quote, but it shows early whether the customer's budget and requirements can meet, and a mismatch should be raised before work starts
+    when_unknown: Does not affect pricing; skip
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Target unit cost (ex-works)
+
+  - key: timeline
+    label: Weeks allowed for this stage
+    display: {zh: "期望交期", en: "Required lead time"}
+    value_type: weeks
+    criticality: important
+    affects: [lead_time]
+    why: When the customer allows fewer weeks than the stage normally takes, the quote has to add a rush fee or say up front that it cannot be done
+    when_unknown: Quote the normal lead time
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Deadline for this round
+      - source: judgment
+        reason: Only the weeks for the chosen stage are asked. Turning a date into weeks is done in code
+
+  - key: industrial_design_owner
+    label: Who does the industrial design (ID)
+    display: {zh: "外观设计（ID）由谁做", en: "Industrial design (ID) by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is, white_label, minor_change]
+    affects: [nre]
+    why: We can design the product's appearance and charge an industrial design fee. When the customer designs it, or hires a design studio, we only do the mechanical design and charge no industrial design fee. Mechanical design (how the parts fit and fasten inside the enclosure) is not this item, so a customer who only said who does the mechanical work is not recorded. Record it only when the customer says who does the appearance design; "new design", "fully custom" or "turnkey" alone does not say it
+    options:
+      - value: acme_design
+        label: We do it (we design the appearance)
+        display: {zh: "Acme 做", en: "By Acme"}
+      - value: customer_design
+        label: The customer does it (in house or through a design studio; we only do the mechanical design)
+        display: {zh: "客户自己做", en: "By the customer"}
+    when_unknown: Quote it as done by us with the industrial design fee listed separately; the fee is not charged if the customer does it
+    default:
+      kind: value
+      value: acme_design
+    basis:
+      - source: judgment
+        reason: Same two choices as the other product types. Unsaid means we do it
+
+  - key: key_components
+    label: Main chip or key components the customer specifies
+    display: {zh: "指定器件", en: "Specified components"}
+    value_type: text
+    spec_check: true
+    part_check: true
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, unit_price]
+    why: The main controller, modem or other key part the customer names (for example STM32U5 + Quectel BG95-M3). When the stock model runs on a different platform, firmware the customer wrote for their own chip will not run on it, so each option has to say how the stock model differs from what was specified. Only parts the customer names are recorded
+    basis:
+      - source: reference_case
+        quote: STM32U5 + Quectel BG95-M3
+      - source: judgment
+        reason: Same item as the other product types, so an answer survives a change of product type
+
+  - key: enclosure
+    label: Appearance and surface finish
+    display: {zh: "外观和表面处理", en: "Appearance & finish"}
+    value_type: text
+    spec_check: true
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, tooling, unit_price]
+    basis:
+      - source: partner_rfq
+        quote: Industrial design (appearance)
+      - source: partner_rfq
+        quote: Surface finish (paint, print, texture)
+
+  - key: sample_quantity
+    record_only: true
+    allow_zero: true
+    label: Units needed for first samples
+    display: {zh: "样品数量", en: "Sample quantity"}
+    value_type: integer
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+      stage: [samples]
+    affects: [nre]
+    why: A few units built before mass production for checking, usually a handful to a few dozen. It is not the order quantity; "500 units to start" is a quantity, not samples. Record 0 when the customer says no samples
+    basis:
+      - source: customer_intake
+        quote: Units needed for first samples
+
+  - key: logo_method
+    record_only: true
+    label: How the logo is applied
+    display: {zh: "logo 做法", en: "Logo method"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: The process and position the customer names for the logo on the product (laser engraving, pad printing, a label; front or back), in the customer's words. Wanting a logo without saying how is not recorded, and neither is wanting none. What is printed on the box is a packaging requirement, not this item
+    basis:
+      - source: judgment
+        reason: Customers who rebrand often mention the process in passing. Processes differ in set-up and unit cost, so the engineer pricing the job wants to see it. Recorded when said, never asked
+
+  - key: packaging
+    label: Packaging requirements
+    display: {zh: "包装", en: "Packaging"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    basis:
+      - source: customer_intake
+        quote: Retail packaging (box, manual, accessories)
+
+quote_line_items:
+  - "Hub: main board, MCU and electronics BOM"
+  - "Hub: display and touch keys"
+  - "Hub: power supply and backup battery"
+  - "Sensor node: CO2, temperature and humidity sensing unit"
+  - "Sensor node: optional TVOC sensor"
+  - "Sensor calibration: factory calibration or licensed compensation algorithm"
+  - Hub-to-node low-power wireless link (protocol and tuning)
+  - Hub-to-phone Bluetooth setup and protocol stack
+  - Industrial design (appearance)
+  - Mechanical design (hub, node, wall mount)
+  - Mock-ups and prototype builds
+  - Tooling (hub shell, node shell, wall mount)
+  - Surface finish (paint, print, texture)
+  - "Mobile app (iOS and Android: pairing, rooms, history charts)"
+  - Cloud integration (data API, alerts, admin console)
+  - Certification (CE / RED / RoHS / battery UN38.3)
+  - Packaging design and materials (box, manual, accessories)
+  - Assembly, test and burn-in (production line)
+  - Unit cost at 10,000 sets (hardware above, NRE not amortised)
+
+baseline:
+  unit_price:
+    from: base_products
+    note: A single monitor is priced from NW-AQ10 at the quantity tier. A hub system has no stock hub; NW-SN01 and NW-SN03 are a reference for the room sensors and the hub has no source
+  nre:
+    sample_size: 0
+    cases: []
+    white_label_nre: see branding.setup_usd in knowledge/pricing/pricing_rules.yaml (a placeholder)
+    note: A new hub system carries engineering and design fees on top of tooling; the pricing rules hold no amounts for them yet
+  cost_side:
+    cases:
+      - case: partner
+        status: supplier_quote_unsplit
+        amount_cny_approx: "480000"
+        note: A rough total with no breakdown. Whether it includes unit cost in production, the app or the cloud is not known
+        basis:
+          - source: partner_rfq
+            quote: "Rough total from the partner so far: about CNY 480,000, not itemised."
+  lead_time:
+    cases: []
+    white_label_weeks: see rush.normal_weeks_by_stage in knowledge/pricing/pricing_rules.yaml (a placeholder)

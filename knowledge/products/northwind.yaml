@@ -1,0 +1,359 @@
+# Fictional sample price list. Every model, spec and price here is made up for the demo.
+source:
+  file: knowledge/sources/tracker-price-list-2026-10-15.md
+  file_date: '2026-10-15'
+  supplier: Northwind Electronics Co., Ltd.
+  price_type: list
+  price_basis: EXW Shenzhen
+  currency: USD
+tiers:
+- key: sample
+  label: Sample (1-50 pcs)
+  min_qty: 1
+  max_qty: 50
+- key: q200
+  label: 200 pcs
+  min_qty: 200
+  max_qty: 200
+- key: q500
+  label: 500 pcs
+  min_qty: 500
+  max_qty: 500
+- key: q1000
+  label: 1,000 pcs
+  min_qty: 1000
+  max_qty: 1000
+- key: q2000
+  label: 2,000 pcs
+  min_qty: 2000
+  max_qty: 2000
+- key: q5000
+  label: 5,000 pcs
+  min_qty: 5000
+  max_qty: 5000
+products:
+- model: NW-TAG01
+  name: Bluetooth Item Finder Tag
+  specs_raw: |-
+    Form: key-ring tag
+    Connectivity: Bluetooth 5.2 LE, found through the phone app
+    Range: about 60 m in open air
+    Buzzer only by default; LED flash optional.
+    Water resistance: IP54 splash-proof
+    Battery: replaceable CR2032 coin cell
+    Battery life: about 10 months
+    Enclosure: ABS, white
+    Weight: 7 g
+    Size: 38 x 38 x 6.5 mm
+  prices_usd:
+    sample: '6.80'
+    q200: '5.20'
+    q500: '4.10'
+    q1000: '3.50'
+    q2000: '3.20'
+    q5000: '2.90'
+- model: NW-PT20B
+  name: Compact Pet GPS Tracker
+  specs_raw: |-
+    Connectivity: LTE-M / NB-IoT + Bluetooth 5.0
+    Positioning: GNSS only by default; Wi-Fi and cell-tower assist optional.
+    SIM: nano-SIM
+    Alerts: buzzer and LED
+    Water resistance: IP67
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 600 mAh Li-Po
+    Battery life: about 5 days at one fix every 10 minutes
+    Enclosure: PC + TPU, matte black
+    Weight: 27 g
+    Size: 46 x 31 x 15 mm
+  prices_usd:
+    sample: '39.00'
+    q200: '31.50'
+    q500: '27.00'
+    q1000: '24.50'
+    q2000: '23.00'
+    q5000: '21.50'
+- model: NW-PT30C
+  name: Pet GPS Tracker with Activity Monitoring
+  specs_raw: |-
+    Connectivity: LTE-M / NB-IoT + Bluetooth 5.0
+    Positioning: GNSS + Wi-Fi + cell-tower (LBS)
+    GNSS module: u-blox MAX-M10S
+    Motion sensor: 3-axis accelerometer for activity and sleep
+    SIM: nano-SIM or eSIM
+    Alerts: buzzer, LED and vibration
+    Supports encrypted firmware updates over the air
+    Water resistance: IP67
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 1000 mAh Li-Po
+    Battery life: about 9 days at one fix every 10 minutes
+    Enclosure: PC + TPU with stainless clip
+    Weight: 41 g
+    Size: 58 x 36 x 17 mm
+  prices_usd:
+    sample: '47.00'
+    q200: '38.00'
+    q500: '33.00'
+    q1000: '30.00'
+    q2000: '28.50'
+    q5000: '27.00'
+- model: NW-PT40A
+  name: Dog GPS Collar Tracker
+  specs_raw: |-
+    Connectivity: LTE-M / NB-IoT + Bluetooth 5.0
+    Positioning: GNSS + Wi-Fi + cell-tower (LBS)
+    SIM: nano-SIM
+    Alerts: buzzer and LED light ring
+    Water resistance: IP67
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 1800 mAh Li-Po
+    Battery life: about 15 days at one fix every 10 minutes
+    Enclosure: glass-fibre nylon, orange
+    Weight: 68 g
+    Size: 72 x 40 x 22 mm
+  prices_usd:
+    sample: '52.00'
+    q200: '42.00'
+    q500: '36.50'
+    q1000: '33.00'
+    q2000: '31.00'
+    q5000: '29.50'
+- model: NW-PT40B
+  name: Dog GPS Collar Tracker, Cat-1 Version
+  specs_raw: |-
+    Connectivity: LTE Cat-1 bis + 2.4 GHz Wi-Fi + Bluetooth 5.0
+    Positioning: dual-band GNSS (L1 + L5) + Wi-Fi + cell-tower (LBS)
+    SIM: nano-SIM or eSIM
+    Alerts: buzzer and LED light ring
+    Live tracking: one fix every 5 seconds
+    Water resistance: IP68
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 1800 mAh Li-Po
+    Battery life: about 11 days at one fix every 10 minutes
+    Enclosure: glass-fibre nylon, orange
+    Weight: 70 g
+    Size: 72 x 40 x 22 mm
+  prices_usd:
+    sample: '58.00'
+    q200: '47.00'
+    q500: '41.00'
+    q1000: '37.50'
+    q2000: '35.50'
+    q5000: '33.50'
+- model: CX216_MD
+  name: Tracker Core Module
+  specs_raw: |-
+    Form: 22 x 18 mm LGA module, no enclosure
+    Connectivity: LTE Cat-1 bis + Bluetooth 5.0
+    Positioning: dual-band GNSS (L1 + L5), external antenna required
+    Interfaces: UART, I2C, SPI, USB 2.0, 12 GPIO
+    Supply voltage: 3.3-4.3 V
+    Sleep current: 9 uA
+    Operating temperature: -30 to 75 C
+  prices_usd:
+    sample: '21.00'
+    q200: '17.50'
+    q500: '15.00'
+    q1000: '13.50'
+    q2000: '12.80'
+    q5000: '12.00'
+- model: CX216_DEV
+  name: Tracker Core Development Kit
+  specs_raw: |-
+    Form: 90 x 60 mm evaluation board with the CX216_MD module fitted
+    Connectivity: LTE Cat-1 bis + Bluetooth 5.0
+    Positioning: dual-band GNSS (L1 + L5), patch antenna included
+    On board: nano-SIM slot, accelerometer, USB-C debug port, Li-Po connector
+    Includes: sample firmware and AT command manual
+  prices_usd:
+    sample: '65.00'
+    q200: '58.00'
+    q500: '52.00'
+    q1000: '48.00'
+    q2000: '46.00'
+    q5000: '44.00'
+- model: NW-CAM03_4G
+  name: Mini Trail Camera, 4G Version
+  specs_raw: |-
+    Sensor: 4 MP CMOS, 1080p video
+    Connectivity: LTE Cat-1, photos sent to the phone app
+    Trigger: PIR motion, 0.4 s
+    Night vision: 850 nm infrared, 15 m
+    Storage: microSD up to 128 GB
+    Water resistance: IP66
+    Power: 4 x AA or 6 V solar panel
+    Weight: 210 g
+    Size: 110 x 82 x 55 mm
+  prices_usd:
+    sample: '74.00'
+    q200: '61.00'
+    q500: '54.00'
+    q1000: '49.00'
+    q2000: '46.50'
+    q5000: '44.00'
+- model: NW-CAM03_WIFI
+  name: Mini Trail Camera, Wi-Fi Version
+  specs_raw: |-
+    Sensor: 4 MP CMOS, 1080p video
+    Connectivity: 2.4 GHz Wi-Fi + Bluetooth 5.0
+    Trigger: PIR motion, 0.4 s
+    Night vision: 850 nm infrared, 15 m
+    Storage: microSD up to 128 GB
+    Water resistance: IP66
+    Power: 4 x AA or 6 V solar panel
+    Weight: 198 g
+    Size: 110 x 82 x 55 mm
+  prices_usd:
+    sample: '55.00'
+    q200: '45.00'
+    q500: '39.50'
+    q1000: '36.00'
+    q2000: '34.00'
+    q5000: '32.00'
+- model: NW-BL01-Black
+  name: Smart Bike Tail Light
+  specs_raw: |-
+    Connectivity: Bluetooth 5.2 LE
+    Brake sensing: accelerometer, light brightens when slowing
+    Output: 60 lumens, 5 modes
+    Water resistance: IPX6
+    Battery: 3.7 V 500 mAh Li-Po, USB-C
+    Run time: 6-20 hours by mode
+    Enclosure: PC, black
+    Weight: 32 g
+  prices_usd:
+    sample: '18.00'
+    q200: '14.50'
+    q500: '12.50'
+    q1000: '11.20'
+    q2000: '10.50'
+    q5000: '9.80'
+- model: NW-BL01-White
+  name: Smart Bike Tail Light
+  specs_raw: |-
+    Connectivity: Bluetooth 5.2 LE
+    Brake sensing: accelerometer, light brightens when slowing
+    Output: 60 lumens, 5 modes
+    Water resistance: IPX6
+    Battery: 3.7 V 500 mAh Li-Po, USB-C
+    Run time: 6-20 hours by mode
+    Enclosure: PC, white
+    Weight: 32 g
+  prices_usd:
+    sample: '18.40'
+    q200: '14.80'
+    q500: '12.80'
+    q1000: '11.50'
+    q2000: '10.80'
+    q5000: '10.10'
+- model: NW-LORA KIT
+  name: LoRa Sensor Starter Kit
+  specs_raw: |-
+    Contents: 1 gateway board, 3 sensor boards, antennas and USB cables
+    Radio: LoRa 868 / 915 MHz
+    MCU: dual-core with Wi-Fi uplink on the gateway
+    Sensors: temperature, humidity, door contact
+    Includes: sample firmware
+  prices_usd:
+    sample: '88.00'
+    q200: '79.00'
+    q500: '72.00'
+    q1000: '68.00'
+    q2000: '65.00'
+    q5000: '62.00'
+- model: NW-PLG02
+  name: Smart Plug with Energy Meter
+  specs_raw: |-
+    Connectivity: 2.4 GHz Wi-Fi
+    Load: 16 A max
+    Metering: voltage, current, power, accuracy 1%
+    Plug types: US, EU, UK
+    Enclosure: flame-retardant PC, white
+    Size: 52 x 52 x 61 mm
+  prices_usd:
+    sample: '12.50'
+    q200: '9.80'
+    q500: '8.40'
+    q1000: '7.50'
+    q2000: '7.00'
+    q5000: '6.60'
+- model: NW-AQ10
+  name: Desktop Air Quality Monitor
+  specs_raw: |-
+    Form: desktop unit with display
+    Measures: CO2, PM2.5, temperature, humidity
+    CO2 sensor: NDIR, 400-5000 ppm
+    PM2.5 sensor: laser scattering
+    Display: 3.5 inch colour LCD
+    Wi-Fi: 2.4 GHz 802.11 b/g/n
+    Bluetooth: 5.0, used for setup
+    microSD slot: optional
+    Power: USB-C 5 V
+    Battery: 3.7 V 2000 mAh Li-ion
+    Battery life: 6-8 hours unplugged
+    Enclosure: ABS, white with fabric front
+    Weight: 245 g
+    Size: 96 x 96 x 42 mm
+  prices_usd:
+    sample: '68.00'
+    q200: null
+    q500: '49.00'
+    q1000: '44.00'
+    q2000: '41.00'
+    q5000: '38.50'
+- model: NW-TAG02
+  name: Rechargeable Finder Card
+  specs_raw: |-
+    Form: wallet card, 2.2 mm thick
+    Connectivity: Bluetooth 5.2 LE, found through the phone app
+    Range: about 50 m in open air
+    Buzzer: 80 dB
+    Water resistance: IP67
+    Battery: rechargeable, Qi wireless charging
+    Battery life: about 4 months per charge
+    Enclosure: PC, black
+    Weight: 14 g
+    Size: 85.6 x 54 x 2.2 mm
+  prices_usd:
+    sample: '11.50'
+    q200: '8.90'
+    q500: '7.20'
+    q1000: '6.30'
+    q2000: '5.80'
+    q5000: '5.40'
+- model: NW-SN01
+  name: Wireless Room Sensor, Temperature and Humidity
+  specs_raw: |-
+    Form: wall or shelf puck, no display
+    Measures: temperature, humidity
+    Radio: Bluetooth 5.2 LE mesh, needs a hub or phone
+    Battery: 2 x AAA
+    Battery life: about 18 months
+    Enclosure: ABS, white
+    Weight: 38 g
+    Size: 55 x 55 x 19 mm
+  prices_usd:
+    sample: '16.00'
+    q200: null
+    q500: '11.00'
+    q1000: '9.80'
+    q2000: '9.10'
+    q5000: '8.50'
+- model: NW-SN03
+  name: Wireless Room Sensor, CO2
+  specs_raw: |-
+    Form: wall or shelf puck with a 3-colour LED
+    Measures: CO2, temperature, humidity
+    CO2 sensor: NDIR, 400-5000 ppm
+    Radio: Bluetooth 5.2 LE mesh, needs a hub or phone
+    Power: USB-C 5 V, no battery
+    Enclosure: ABS, white
+    Weight: 61 g
+    Size: 70 x 70 x 24 mm
+  prices_usd:
+    sample: '34.00'
+    q200: '27.50'
+    q500: '24.00'
+    q1000: '21.50'
+    q2000: '20.00'
+    q5000: '18.80'

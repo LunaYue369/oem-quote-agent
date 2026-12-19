@@ -1,0 +1,645 @@
+key: gps_tracker
+name: GPS trackers and finder tags
+display: {zh: "GPS 定位器", en: "GPS Tracker"}
+status: draft
+review: pending
+
+description: >-
+  Devices whose main job is to report where something is: a pet, a vehicle, a parcel, a child, a set of keys.
+  Customers call them pet tracker, GPS collar, asset tracker, item finder, key finder, tracking tag,
+  kids GPS watch, locator.
+
+scope:
+  includes: pet and personal trackers, asset and vehicle trackers, Bluetooth finder tags and cards, tracker modules and development kits, and wearables whose main feature is location (for example a kids GPS watch)
+  excludes: cameras, lights, plugs and sensors that happen to have a radio; they belong to their own product types
+
+base_products:
+  - group: Pet trackers (PT series, cellular)
+    display: {zh: "宠物定位器（PT 系列）", en: "Pet trackers (PT series)"}
+    models: [NW-PT20B, NW-PT30C, NW-PT40A, NW-PT40B, NW-PT20, NW-PT30]
+  - group: Bluetooth finder tags (no cellular, found through the phone)
+    display: {zh: "蓝牙防丢器", en: "Bluetooth finder tags"}
+    models: [NW-TAG01, NW-TAG02]
+  - group: Asset trackers
+    display: {zh: "资产定位器", en: "Asset trackers"}
+    models: [NW-AT01, NW-AT02_PCBA, NW-AT03, NW-AT04, NW-AT05]
+  - group: Tracker modules and development kits (the customer builds the enclosure and the finished device)
+    display: {zh: "定位模组与开发套件", en: "Tracker modules & dev kits"}
+    models: [CX216_MD, CX216_DEV]
+    reference_for: [new_design]
+  - group: GPS watches
+    display: {zh: "定位手表", en: "GPS watches"}
+    models: [NW-KW01, NW-KW02, NW-KW03]
+    reference_for: [new_design]
+
+required_fields:
+
+  - key: base_route
+    label: Starting point
+    display: {zh: "开发方式", en: "Development type"}
+    value_type: single_choice
+    criticality: blocking
+    affects: [nre, tooling, lead_time]
+    why: Buying a stock model as is, rebranding it or developing something new decides whether engineering and tooling cost nothing or tens of thousands of dollars
+    options:
+      - value: as_is
+        label: Off-the-shelf (no logo, no changes, the stock model as it is; a customer who only wants a few stock units to try, test or evaluate and mentions no logo, packaging or changes is also this; so is a customer who buys a few stock samples first and will place a branded volume order only after testing them, in which case this round quotes those samples only)
+        display: {zh: "现成产品原样采购", en: "Off-the-shelf"}
+      - value: white_label
+        label: White label (stock model with the customer's logo, colour and packaging only)
+        display: {zh: "公版贴牌", en: "White label"}
+      - value: minor_change
+        label: Minor customization (stock model with partial changes to appearance or function)
+        display: {zh: "公版小改", en: "Minor customization"}
+      - value: major_change
+        label: Major redesign (a new design based on a stock model)
+        display: {zh: "基于公版重新设计", en: "Major redesign"}
+      - value: new_design
+        label: New design
+        display: {zh: "全新开发", en: "New design"}
+        manual_quote:
+          zh: "全新开发不基于现有公版，研发、设计、模具和样机都要工程师评估后人工报价；附上最接近的公版单价供参考"
+          en: "A new design is not based on an existing standard model, so engineering, design, tooling and prototypes need an engineer's evaluation and a manual quote; the closest standard model's unit price is attached for reference"
+    when_unknown: Infer one route from how close the customer's description is to a stock model and give a range for each of two routes
+    default:
+      kind: unresolved
+      reason: The fallback asks for a range for each of two routes but does not say which two
+    basis:
+      - source: customer_intake
+        quote: "Starting point: rebrand a stock model (logo, colour, packaging)"
+      - source: customer_intake
+        quote: "Starting point: adapt a stock model (partial changes)"
+      - source: customer_intake
+        quote: "Starting point: redesign based on a stock model"
+      - source: customer_intake
+        quote: "Starting point: new product from scratch"
+      - source: customer_intake
+        quote: Is there a reference product or competitor sample?
+      - source: judgment
+        reason: The brief has no off-the-shelf choice. Without one, a customer who only wants stock units would be recorded as white label and charged for branding. Only the customer can say off-the-shelf; the option planner never assumes it
+
+  - key: stage
+    label: How far this round goes
+    display: {zh: "项目阶段", en: "Project stage"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    skip_value: mass_production
+    affects: [nre, tooling, lead_time]
+    why: Branded samples, an engineering prototype and mass production are quoted as completely different sets of items (prototypes often use machined or printed housings, before any tooling)
+    options:
+      - value: samples
+        label: Samples (a stock model with the logo or colour changed, to see the result)
+        display: {zh: "打样", en: "Samples"}
+      - value: prototype
+        label: Engineering prototype (EVT and DVT builds both count)
+        display: {zh: "工程样机", en: "Engineering prototype"}
+      - value: mass_production
+        label: Mass production
+        display: {zh: "量产", en: "Mass production"}
+    when_unknown: Quote mass production and list sample-stage fees separately
+    default:
+      kind: value
+      value: mass_production
+    basis:
+      - source: customer_intake
+        quote: "This round: branded samples"
+      - source: customer_intake
+        quote: "This round: engineering prototype"
+      - source: customer_intake
+        quote: "This round: mass production"
+
+  - key: quantity
+    label: Quantity
+    display: {zh: "数量", en: "Quantity"}
+    value_type: integer_or_range
+    criticality: blocking
+    affects: [unit_price]
+    why: The stock unit price is tiered by quantity; the sample price can be twice the price at 5,000 units
+    when_unknown: Do not quote a single point; give a unit price range for 500 to 5,000 units
+    default:
+      kind: range
+      min: 500
+      max: 5000
+    basis:
+      - source: customer_intake
+        quote: Order volume (first order and yearly forecast)
+      - source: judgment
+        reason: The customer's own number is stored as said. Which price tier it reaches is looked up in code from the price list of the chosen model, for example 300 units reach the 200 tier
+
+  - key: firmware_owner
+    label: Who does the device firmware
+    display: {zh: "固件", en: "Firmware"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, lead_time]
+    why: Firmware is the program that runs on the device. Stock firmware needs no development; firmware changed or written by us is a different order of engineering cost and lead time; some customers write their own and the factory only flashes it and builds the test fixture. The phone app and the cloud are not this item, so a customer who only said who does the app or the cloud is not recorded here
+    options:
+      - value: stock_firmware
+        label: Stock firmware, unchanged
+        display: {zh: "公版现成固件", en: "Standard firmware"}
+      - value: acme_firmware
+        label: We develop or modify the firmware to the customer's requirements
+        display: {zh: "Acme 开发或修改", en: "Developed or modified by Acme"}
+      - value: customer_firmware
+        label: The customer writes the firmware; we only flash it and run production tests
+        display: {zh: "客户自研，Acme 负责烧录和产线测试", en: "Developed by the customer, flashed and tested by Acme"}
+    when_unknown: Quote stock firmware and state in the quote that custom firmware adds engineering cost
+    default:
+      kind: value
+      value: stock_firmware
+    basis:
+      - source: reference_case
+        quote: Firmware and cloud platform stay with the customer; the factory flashes units and builds the test fixture
+
+  - key: software_owner
+    label: Who does the software outside the device (phone app, backend, cloud)
+    display: {zh: "软件（App / 后台 / 云端）", en: "Software (app / backend / cloud)"}
+    value_type: single_choice
+    criticality: blocking
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, lead_time]
+    why: Everything outside the device counts here, whether the customer says app, tracking platform, backend or cloud. A tracker is useless without a map to show it on, so someone has to provide that. Firmware on the device is not this item, so a customer who only said who does the firmware is not recorded here
+    options:
+      - value: customer_software
+        label: The customer does it
+        display: {zh: "客户自研", en: "Developed by the customer"}
+      - value: stock_software
+        label: Our standard software, no extra development
+        display: {zh: "使用现成软件", en: "Standard software"}
+      - value: acme_software
+        label: We develop it to the customer's requirements
+        display: {zh: "Acme 开发", en: "Developed by Acme"}
+    when_unknown: Quote our standard software and state in the quote that custom software adds engineering cost
+    default:
+      kind: value
+      value: stock_software
+    basis:
+      - source: customer_intake
+        quote: Companion app or cloud dashboard needed?
+      - source: reference_case
+        quote: Firmware and cloud platform stay with the customer; the factory flashes units and builds the test fixture
+
+  - key: form_factor
+    label: Product form
+    display: {zh: "产品形态", en: "Form factor"}
+    value_type: text
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre, tooling]
+    why: A collar clip, a magnetic box, a wallet card and a watch need different enclosures and antennas, so the form decides which stock models can serve as the base
+    when_unknown: Quote the form of the chosen stock model and state that a different form needs a separate evaluation
+    default:
+      kind: none
+    basis:
+      - source: products
+        models: [NW-AT01]
+        spec_contains: "Form: magnetic box"
+      - source: products
+        models: [NW-TAG02]
+        spec_contains: "Form: wallet card"
+      - source: judgment
+        reason: Free text, because customers describe forms the stock range does not have
+
+  - key: target_markets
+    label: Countries or regions where it will be sold
+    display: {zh: "目标市场", en: "Target markets"}
+    value_type: multi_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Each market has its own set of certifications, which decides the certification fee and lead time. Record a market only when the customer names the country or region; a certification name alone (FCC, CE) with no place is not recorded here. When the customer says which countries or regions this round's certification covers, record only those, even if other places were mentioned earlier; places left for later are not recorded (for example "selling in the US and Europe, certify the US only for now, Europe later" records the United States only). A statement about whether certification is done or who handles it, with no country or region (for example "no additional country certifications for now"), is not an answer to this item; it belongs under who handles certification
+    options:
+      - value: us
+        label: United States
+        display: {zh: "美国", en: "United States"}
+      - value: eu
+        label: European Union
+        display: {zh: "欧盟", en: "European Union"}
+      - value: other
+        label: Other countries or regions (only when the customer names a country or region outside the United States and the European Union, for example Japan or Australia)
+        display: {zh: "其他市场", en: "Other markets"}
+    when_unknown: Quote for the United States only and list the certification fee separately
+    default:
+      kind: value
+      value: [us]
+    basis:
+      - source: customer_intake
+        quote: "Sales regions: United States"
+      - source: customer_intake
+        quote: "Sales regions: European Union"
+      - source: customer_intake
+        quote: "Sales regions: elsewhere (please list)"
+      - source: reference_case
+        quote: FCC / CE RED / PTCRB / RoHS / UN38.3 battery transport
+
+  - key: certification_owner
+    label: Who handles certification
+    display: {zh: "认证由谁办", en: "Certification handled by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: We can take the product to a lab and charge a certification fee. Some customers go to a lab themselves, and some orders add no certification and rely on what the stock model already has. In the last two cases we charge no certification fee
+    options:
+      - value: acme
+        label: We handle it (we take the product to the lab)
+        display: {zh: "Acme 办", en: "Handled by Acme"}
+      - value: customer
+        label: The customer handles it (the customer goes to a lab; we only send samples and documents)
+        display: {zh: "客户自己办", en: "Handled by the customer"}
+      - value: none
+        label: No additional certification (the customer says none or not for now, or relies on the stock model's existing certification)
+        display: {zh: "不新增认证", en: "No additional certification"}
+    when_unknown: Quote it as handled by us with the certification fee listed separately; the fee is not charged if the customer handles it or adds none
+    default:
+      kind: value
+      value: acme
+    basis:
+      - source: judgment
+        reason: Customers say things like "no additional country certifications for now" or "we will use our own lab", and neither should be charged. Unsaid means we handle it; the customer is not chased for this item
+
+  - key: certifications
+    record_only: true
+    label: Certifications the customer names
+    display: {zh: "认证项目", en: "Certifications"}
+    value_type: multi_choice
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [certification, lead_time]
+    why: Recorded when the customer says a certification by name (FCC, CE, BQB). A place with no certification name is not recorded here, and neither is a statement about whether certification is done or who handles it
+    options:
+      - value: fcc
+        label: FCC
+        display: {zh: "FCC", en: "FCC"}
+      - value: ce_red
+        label: CE / RED
+        display: {zh: "CE / RED", en: "CE / RED"}
+      - value: rohs_reach
+        label: RoHS / REACH
+        display: {zh: "RoHS / REACH", en: "RoHS / REACH"}
+      - value: bqb
+        label: BQB (Bluetooth)
+        display: {zh: "BQB（蓝牙）", en: "BQB (Bluetooth)"}
+      - value: un38_3
+        label: UN38.3 (battery transport)
+        display: {zh: "UN38.3（电池运输）", en: "UN38.3 (battery transport)"}
+      - value: other_certification
+        label: Other certifications (only when the customer names one not listed above, for example PTCRB or TELEC)
+        display: {zh: "其他认证", en: "Other certifications"}
+    basis:
+      - source: reference_case
+        quote: FCC / CE RED / PTCRB / RoHS / UN38.3 battery transport
+
+  - key: connectivity
+    label: How it reports its position
+    display: {zh: "连接方式", en: "Connectivity"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    why: A Bluetooth tag is only found near a phone and needs no SIM; a cellular tracker reports from anywhere with coverage but needs a modem, a SIM and a larger battery, which is most of the price difference
+    options:
+      - value: bluetooth_only
+        label: Bluetooth only, found through a phone nearby
+        display: {zh: "蓝牙（经手机）", en: "Bluetooth via phone"}
+        basis:
+          - source: products
+            models: [NW-TAG01, NW-TAG02]
+            spec_contains: Bluetooth 5.2 LE
+      - value: lte_m
+        label: Cellular LTE-M / NB-IoT, reports on its own
+        display: {zh: "蜂窝 LTE-M / NB-IoT", en: "Cellular LTE-M / NB-IoT"}
+        basis:
+          - source: products
+            models: [NW-PT20B, NW-PT20, NW-PT30, NW-PT30C, NW-PT40A]
+            spec_contains: LTE-M / NB-IoT
+      - value: lte_cat1
+        label: Cellular LTE Cat-1, for live tracking
+        display: {zh: "蜂窝 LTE Cat-1", en: "Cellular LTE Cat-1"}
+        basis:
+          - source: products
+            models: [NW-PT40B, CX216_MD, CX216_DEV]
+            spec_contains: LTE Cat-1 bis
+    when_unknown: Infer it from the use the customer describes (does it have to report away from the owner's phone); if that cannot be told, quote both
+    default:
+      kind: unresolved
+      reason: The fallback says to quote both when the use does not settle it, but not which two
+    basis:
+      - source: judgment
+        reason: The three options follow the three radio set-ups on the price list
+
+  - key: water_resistance
+    label: How waterproof it has to be
+    display: {zh: "防水等级", en: "Water resistance"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    why: Splash protection is enough for something that lives on a key ring; a collar that goes swimming or a box bolted under a trailer needs sealing, which changes the enclosure and the charging contacts
+    options:
+      - value: splash
+        label: Splash-proof is enough
+        display: {zh: "防泼溅", en: "Splash-proof"}
+        basis:
+          - source: products
+            models: [NW-TAG01]
+            spec_contains: IP54 splash-proof
+      - value: ip67
+        label: IP67, survives rain and a short dunk
+        display: {zh: "IP67", en: "IP67"}
+        basis:
+          - source: products
+            models: [NW-PT20B, NW-PT20, NW-PT30, NW-PT30C, NW-PT40A]
+            spec_contains: "Water resistance: IP67"
+      - value: ip68
+        label: IP68, stays under water
+        display: {zh: "IP68", en: "IP68"}
+        basis:
+          - source: products
+            models: [NW-AT01, NW-AT03]
+            spec_contains: "Water resistance: IP68"
+    when_unknown: Quote IP67
+    default:
+      kind: value
+      value: ip67
+    basis:
+      - source: reference_case
+        quote: IP67 minimum, IP68 preferred
+
+  - key: positioning
+    label: Positioning requirement
+    display: {zh: "定位方式", en: "Positioning"}
+    value_type: single_choice
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: Satellite positioning alone fails indoors; adding Wi-Fi and cell-tower positioning covers indoors at the cost of extra parts and a location service. A customer who names a GNSS module needs the stock models checked for that exact part
+    options:
+      - value: gnss_only
+        label: Satellite (GNSS) only
+        display: {zh: "仅卫星定位", en: "GNSS only"}
+        basis:
+          - source: products
+            models: [NW-PT20B]
+            spec_contains: GNSS only by default
+      - value: gnss_wifi_lbs
+        label: Satellite plus Wi-Fi and cell-tower positioning (works indoors)
+        display: {zh: "卫星 + Wi-Fi + 基站", en: "GNSS + Wi-Fi + cell tower"}
+        basis:
+          - source: products
+            models: [NW-AT01, NW-AT02_PCBA]
+            spec_contains: GNSS + Wi-Fi + cell-tower (LBS)
+      - value: specific_part
+        label: A specific GNSS module
+        display: {zh: "指定型号", en: "Specific part"}
+        no_spec_check: true
+        basis:
+          - source: products
+            models: [NW-PT30C]
+            spec_contains: u-blox MAX-M10S
+    when_unknown: Quote the default configuration of the chosen base model
+    default:
+      kind: none
+    basis:
+      - source: reference_case
+        quote: "GNSS: u-blox MAX-M10S with a ceramic patch antenna"
+
+  - key: positioning_spec
+    record_only: true
+    label: GNSS module and constraints the customer names
+    display: {zh: "定位具体要求", en: "Positioning requirements"}
+    value_type: text
+    spec_check: true
+    part_check: true
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: The part number and any constraint the customer states for positioning (module, antenna type, accuracy), in the customer's words. Recorded only when the customer names it
+    basis:
+      - source: reference_case
+        quote: "GNSS: u-blox MAX-M10S with a ceramic patch antenna"
+      - source: judgment
+        reason: Kept apart from the choice above so the exact part can be checked against each stock model's spec
+
+  - key: runtime
+    label: Battery life per charge
+    display: {zh: "续航", en: "Battery life"}
+    value_type: text
+    spec_check: true
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, nre]
+    why: Battery life sets the cell size, and the cell sets the size and weight of the whole device. It only means something together with how often the device reports
+    when_unknown: Quote the stock battery life of the chosen base model and state that a longer life needs evaluation
+    default:
+      kind: none
+    basis:
+      - source: reference_case
+        quote: 2000 mAh cell; at least 30 days at four fixes a day
+      - source: judgment
+        reason: Free text, because customers state it as days, as a reporting interval or as a cell size
+
+  - key: target_unit_price
+    label: Target unit price
+    display: {zh: "目标单价", en: "Target unit price"}
+    value_type: text
+    criticality: important
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: It does not change the quote, but it shows early whether the customer's budget and requirements can meet, and a mismatch should be raised before work starts
+    when_unknown: Does not affect pricing; skip
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Target unit cost (ex-works)
+
+  - key: timeline
+    label: Weeks allowed for this stage
+    display: {zh: "期望交期", en: "Required lead time"}
+    value_type: weeks
+    criticality: important
+    affects: [lead_time]
+    why: When the customer allows fewer weeks than the stage normally takes, the quote has to add a rush fee or say up front that it cannot be done
+    when_unknown: Quote the normal lead time
+    default:
+      kind: none
+    basis:
+      - source: customer_intake
+        quote: Deadline for this round
+      - source: judgment
+        reason: Only the weeks for the chosen stage are asked. Turning a date into weeks is done in code
+
+  - key: industrial_design_owner
+    label: Who does the industrial design (ID)
+    display: {zh: "外观设计（ID）由谁做", en: "Industrial design (ID) by"}
+    value_type: single_choice
+    criticality: important
+    ask_before_quote: true
+    skip_when:
+      base_route: [as_is, white_label, minor_change]
+    affects: [nre]
+    why: We can design the product's appearance and charge an industrial design fee. When the customer designs it, or hires a design studio, we only do the mechanical design and charge no industrial design fee. Mechanical design (how the parts fit and fasten inside the enclosure) is not this item, so a customer who only said who does the mechanical work is not recorded. Record it only when the customer says who does the appearance design; "new design", "fully custom" or "turnkey" alone does not say it
+    options:
+      - value: acme_design
+        label: We do it (we design the appearance)
+        display: {zh: "Acme 做", en: "By Acme"}
+      - value: customer_design
+        label: The customer does it (in house or through a design studio; we only do the mechanical design)
+        display: {zh: "客户自己做", en: "By the customer"}
+    when_unknown: Quote it as done by us with the industrial design fee listed separately; the fee is not charged if the customer does it
+    default:
+      kind: value
+      value: acme_design
+    basis:
+      - source: reference_case
+        quote: Customer asked to drop industrial design and keep mechanical engineering.
+
+  - key: key_components
+    label: Main chip or key components the customer specifies
+    display: {zh: "指定器件", en: "Specified components"}
+    value_type: text
+    spec_check: true
+    part_check: true
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [nre, unit_price]
+    why: The main controller, modem or other key part the customer names (for example STM32U5 + Quectel BG95-M3). When the stock model runs on a different platform, firmware the customer wrote for their own chip will not run on it, so each option has to say how the stock model differs from what was specified. Only parts the customer names are recorded; a GNSS module goes under positioning
+    basis:
+      - source: reference_case
+        quote: STM32U5 + Quectel BG95-M3
+      - source: judgment
+        reason: A named platform changes whether a stock model can be the base at all, so it is recorded on its own and checked model by model when options are drafted
+
+  - key: enclosure
+    label: Enclosure material and colour
+    display: {zh: "外壳材质和颜色", en: "Enclosure material & color"}
+    value_type: text
+    spec_check: true
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price, tooling]
+    why: The customer's wording on material, colour and finish. A metal or carbon housing blocks the antennas, so it also affects the design
+    basis:
+      - source: products
+        models: [NW-PT20B, NW-PT20, NW-PT30]
+        spec_contains: "Enclosure: PC + TPU, matte black"
+      - source: products
+        models: [NW-PT40A, NW-PT40B]
+        spec_contains: "Enclosure: glass-fibre nylon"
+      - source: reference_case
+        quote: The carbon frame blocks RF, so the antenna window has to be agreed before the housing shape is frozen.
+
+  - key: sample_quantity
+    record_only: true
+    allow_zero: true
+    label: Units needed for first samples
+    display: {zh: "样品数量", en: "Sample quantity"}
+    value_type: integer
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+      stage: [samples]
+    affects: [nre]
+    why: A few units built before mass production for checking, usually a handful to a few dozen. It is not the order quantity; "500 units to start" is a quantity, not samples. Record 0 when the customer says no samples
+    basis:
+      - source: customer_intake
+        quote: Units needed for first samples
+
+  - key: logo_method
+    record_only: true
+    label: How the logo is applied
+    display: {zh: "logo 做法", en: "Logo method"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: []
+    why: The process and position the customer names for the logo on the product (laser engraving, pad printing, a label; front or back), in the customer's words. Wanting a logo without saying how is not recorded, and neither is wanting none. What is printed on the box is a packaging requirement, not this item
+    basis:
+      - source: judgment
+        reason: Customers who rebrand often mention the process in passing. Processes differ in set-up and unit cost, so the engineer pricing the job wants to see it. Recorded when said, never asked
+
+  - key: packaging
+    label: Packaging requirements
+    display: {zh: "包装", en: "Packaging"}
+    value_type: text
+    criticality: optional
+    skip_when:
+      base_route: [as_is]
+    affects: [unit_price]
+    basis:
+      - source: customer_intake
+        quote: Retail packaging (box, manual, accessories)
+
+baseline:
+  unit_price:
+    from: base_products
+    note: The unit price is looked up in knowledge/products/ at the quantity tier of the chosen base model; no number is repeated here
+  nre:
+    sample_size: 1
+    cases:
+      - case: heron
+        status: initial_quote_not_accepted
+        items:
+          - label: Engineering fee
+            usd: "21000"
+          - label: Industrial + mechanical design
+            usd: "11500"
+          - label: Tooling
+            usd: "17000"
+        total_usd: "49500"
+        includes: eight prototype units with CNC-machined housings
+        basis:
+          - source: reference_case
+            quote: Customer asked to drop industrial design and keep mechanical engineering.
+          - source: reference_case
+            quote: "Open items: revised split quote, scope boundary, prototype-to-production timing."
+          - source: reference_case
+            quote: Engineering fee $21,000
+          - source: reference_case
+            quote: Industrial + mechanical design $11,500
+          - source: reference_case
+            quote: Tooling $17,000
+          - source: reference_case
+            quote: First offer total $49,500
+          - source: reference_case
+            quote: eight prototype units with CNC-machined housings
+    white_label_nre: see branding.setup_usd in knowledge/pricing/pricing_rules.yaml (a placeholder)
+  lead_time:
+    cases:
+      - case: heron
+        status: planning_frame_not_commitment
+        feasibility_weeks_after_kickoff: [3, 5]
+        prototype_weeks_after_kickoff: [9, 13]
+        basis:
+          - source: reference_case
+            quote: Planning ranges only, not a commitment
+          - source: reference_case
+            quote: 3–5 weeks feasibility after kickoff
+          - source: reference_case
+            quote: 9–13 weeks first prototypes after kickoff
+    white_label_weeks: see rush.normal_weeks_by_stage in knowledge/pricing/pricing_rules.yaml (a placeholder)

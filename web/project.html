@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project · Acme Devices Quote</title>
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <a class="brand" href="/">Acme Devices Quote</a>
+  </div>
+</header>
+
+<main class="project">
+  <div class="project-head">
+    <h1 id="title" class="project-title"></h1>
+    <input id="title-input" class="input title-input hidden" maxlength="200">
+    <button id="rename" class="link-btn small">Rename</button>
+    <span class="spacer"></span>
+    <span id="state" class="tag"></span>
+    <span id="todo-count" class="tag t-man hidden"></span>
+  </div>
+
+  <div id="error" class="error hidden"></div>
+
+  <div class="columns">
+    <div id="drafts"></div>
+
+    <section class="chat card">
+      <div id="messages" class="messages"></div>
+      <div id="progress" class="progress hidden"></div>
+
+      <div id="retry-box" class="notice hidden">
+        <div>The last message was not fully processed: <span id="retry-text"></span></div>
+        <div id="retry-many" class="small hidden">Still failing after 3 retries. Please contact the administrator.</div>
+        <button id="retry" class="btn primary">Retry</button>
+      </div>
+
+      <div id="closed-box" class="notice hidden"></div>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <label for="say-customer">Customer request</label>
+        <textarea id="say-customer" class="input" rows="3"></textarea>
+        <label for="say-user">Your notes</label>
+        <textarea id="say-user" class="input" rows="2" placeholder="Your own read of the inquiry, things you know that the customer did not say, or questions for the AI. E.g. no lead time given, assume 8 weeks; white label should be enough; how is the tooling fee calculated?"></textarea>
+        <div class="composer-foot">
+          <span class="muted small">Ctrl + Enter to send</span>
+          <button id="send" class="btn primary" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <aside id="side" class="side"></aside>
+  </div>
+</main>
+
+<script src="/web/common.js"></script>
+<script src="/web/side.js"></script>
+<script src="/web/drafts.js"></script>
+<script src="/web/project.js"></script>
+</body>
+</html>

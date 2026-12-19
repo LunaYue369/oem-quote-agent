@@ -1,0 +1,80 @@
+# Fictional sample price list. Every model, spec and price here is made up for the demo.
+source:
+  file: knowledge/sources/tracker-price-list-2026-06-30.md
+  file_date: '2026-06-30'
+  supplier: Northwind Electronics Co., Ltd.
+  price_type: list
+  price_basis: EXW Shenzhen
+  currency: USD
+  only_models:
+  - NW-PT20
+  - NW-PT30
+tiers:
+- key: sample
+  label: Sample (1-50 pcs)
+  min_qty: 1
+  max_qty: 50
+- key: q200
+  label: 200 pcs
+  min_qty: 200
+  max_qty: 200
+- key: q500
+  label: 500 pcs
+  min_qty: 500
+  max_qty: 500
+- key: q1000
+  label: 1,000 pcs
+  min_qty: 1000
+  max_qty: 1000
+- key: q2000
+  label: 2,000 pcs
+  min_qty: 2000
+  max_qty: 2000
+- key: q5000
+  label: 5,000 pcs
+  min_qty: 5000
+  max_qty: 5000
+products:
+- model: NW-PT20
+  name: Compact Pet GPS Tracker
+  specs_raw: |-
+    Connectivity: LTE-M / NB-IoT + Bluetooth 5.0
+    Positioning: GNSS + cell-tower (LBS)
+    SIM: nano-SIM
+    Alerts: buzzer and LED
+    Water resistance: IP67
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 500 mAh Li-Po
+    Battery life: about 4 days at one fix every 10 minutes
+    Enclosure: PC + TPU, matte black
+    Weight: 25 g
+    Size: 46 x 31 x 14 mm
+  prices_usd:
+    sample: '36.00'
+    q200: '29.00'
+    q500: '25.00'
+    q1000: '22.50'
+    q2000: '21.00'
+    q5000: '19.80'
+- model: NW-PT30
+  name: Pet GPS Tracker
+  specs_raw: |-
+    Connectivity: LTE-M / NB-IoT + Bluetooth 5.0
+    Positioning: GNSS + Wi-Fi + cell-tower (LBS)
+    SIM: nano-SIM
+    Alerts: buzzer, LED and vibration
+    Geofence: up to 5 zones, alert within 60 seconds
+    Water resistance: IP67
+    Charging: magnetic pogo-pin cable, 5 V
+    Battery: 3.7 V 900 mAh Li-Po
+    Battery life: about 8 days at one fix every 10 minutes
+    Enclosure: PC + TPU, matte black
+    Weight: 39 g
+    Size: 58 x 36 x 17 mm
+  prices_usd:
+    sample: '44.00'
+    q200: '35.50'
+    q500: '30.50'
+    q1000: '27.50'
+    q2000: '26.00'
+    q5000: '24.50'

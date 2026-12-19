@@ -1,0 +1,23 @@
+# Facts the price list does not state, added by hand. Fictional, like the price lists.
+supplements:
+- model: CX216_MD
+  field: key_components
+  label: Main chipset
+  value: Qualcomm QCX216
+  zh: {label: 主控平台, value: 高通 QCX216}
+  caveat: inferred from the model name, not on the price list, pending supplier confirmation
+  confirmed: false
+  basis: >-
+    The price list gives no chipset line for this module. The model name suggests the QCX216
+    LTE Cat-1 bis modem; recorded as an inference until the supplier confirms it.
+  noted_on: 2026-10-20
+- model: CX216_DEV
+  field: key_components
+  label: Main chipset
+  value: Qualcomm QCX216
+  zh: {label: 主控平台, value: 高通 QCX216}
+  caveat: inferred from the model name, not on the price list, pending supplier confirmation
+  confirmed: false
+  basis: >-
+    Same as CX216_MD: the kit carries that module and the price list gives no chipset line.
+  noted_on: 2026-10-20

@@ -1,0 +1,19 @@
+{
+  "key": "supplier-rough-quote-v1",
+  "title": "Rough quote form: multi-room air quality kit (scope agreed before pricing)",
+  "audience": "supplier",
+  "notes": [
+    "Overall system: hub + wireless sensor nodes + mobile app + cloud dashboard",
+    "Scope limits for the first version: Readings are computed in the cloud. No on-device CO2 trend analysis. No cellular modem. Goes online through the phone app during setup. Does not work without the phone app. No on-device history. Node keeps a short buffer for reconnects and OTA only."
+  ],
+  "columns": [
+    { "id": "answer", "kind": "text",     "label": "Answer" },
+    { "id": "remark", "kind": "textarea", "label": "Remarks" }
+  ],
+  "items": [
+    "Prototype grade: A functional / B exhibition / C pre-production",
+    "Battery estimate: node battery, hub backup battery, charging method",
+    "Expected node count per hub",
+    "Rough tooling count and lead time"
+  ]
+}
